@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>NITS-codeHUB</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500&family=Nunito:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+
+<div id="toast" class="toast"></div>
+
+
+<header id="mainHeader">
+  <div class="header-inner">
+    <a href="#" class="logo" onclick="showPage('home')">
+      <div class="logo-mark">&lt;/&gt;</div>
+      <span class="logo-text">NITS<em>code-HUB</em></span>
+    </a>
+    <nav class="main-nav">
+      <button class="nav-btn" onclick="showPage('home')">Feed</button>
+      <button class="nav-btn" onclick="showPage('leaderboard')">Leaderboard</button>
+      <button class="nav-btn" id="myPostsBtn" onclick="showMyPosts()" style="display:none">My Posts</button>
+    </nav>
+    <div class="header-actions">
+      <div id="guestActions">
+        <button class="btn btn-ghost" onclick="openModal('login')">Log In</button>
+        <button class="btn btn-primary" onclick="openModal('register')">Sign Up</button>
+      </div>
+      <div id="userActions" style="display:none">
+        <button class="btn btn-accent" onclick="openModal('ask')">+ Ask Doubt</button>
+        <div class="user-chip" onclick="toggleUserMenu()">
+          <div class="user-avatar-sm" id="headerAvatar"></div>
+          <span id="headerUsername"></span>
+          <span>&#9660;</span>
+        </div>
+        <div class="user-menu" id="userMenu">
+          <div class="user-menu-header">
+            <div class="user-avatar-lg" id="menuAvatar"></div>
+            <div>
+              <div id="menuName" style="font-weight:600"></div>
+              <div id="menuPoints" style="font-size:0.75rem;color:var(--accent)"></div>
+            </div>
+          </div>
+          <button onclick="showMyPosts();toggleUserMenu()">My Posts</button>
+          <button onclick="showPage('leaderboard');toggleUserMenu()">Leaderboard</button>
+          <button class="logout-btn" onclick="logout()">Log Out</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- PAGE: HOME -->
+<div id="page-home" class="page active">
+  <div class="hero">
+    <div class="hero-inner">
+      <div class="hero-badge">&#9889; NIT Silchar &bull; </div>
+      <h1>Where NIT Silchar coders<br><em>ask, answer &amp; grow</em></h1>
+      
+      <p>Post your programming doubts in C, C++, Java, Python, JavaScript, DSA, Frontend, Backend and more. Get answers from your seniors &amp; peers.</p>
+      <div class="hero-cta">
+        <button class="btn btn-primary btn-lg" onclick="currentUser ? openModal('ask') : openModal('register')">Post a Doubt</button>
+        <button class="btn btn-outline btn-lg" onclick="document.getElementById('feedSection').scrollIntoView({behavior:'smooth'})">Browse Questions</button>
+      </div>
+      <div class="stats-row">
+        <div class="stat"><span class="stat-n" id="statQ">0</span><span class="stat-l">Questions</span></div>
+        <div class="stat"><span class="stat-n" id="statA">0</span><span class="stat-l">Answers</span></div>
+        <div class="stat"><span class="stat-n" id="statU">0</span><span class="stat-l">Members</span></div>
+        <div class="stat"><span class="stat-n" id="statS">0%</span><span class="stat-l">Solved</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="feed-layout" id="feedSection">
+    <main class="feed-main">
+      <div class="feed-toolbar">
+        <div class="search-wrap">
+         
+          <input type="text" id="searchInput" placeholder=" Search doubts, topics, tags..." oninput="renderFeed()">
+        </div>
+        <div class="filter-tabs">
+          <button class="ftab active" data-filter="all" onclick="setFilter(this)">All</button>
+          <button class="ftab" data-filter="open" onclick="setFilter(this)">Open</button>
+          <button class="ftab" data-filter="solved" onclick="setFilter(this)">Solved</button>
+        </div>
+      </div>
+      <div class="lang-pills">
+        <button class="lpill active" data-lang="all" onclick="setLang(this)">All</button>
+        <button class="lpill" data-lang="C">C</button>
+        <button class="lpill" data-lang="C++">C++</button>
+        <button class="lpill" data-lang="Java">Java</button>
+        <button class="lpill" data-lang="Python">Python</button>
+        <button class="lpill" data-lang="JavaScript">JS</button>
+        <button class="lpill" data-lang="Frontend">Frontend</button>
+        <button class="lpill" data-lang="Backend">Backend</button>
+        <button class="lpill" data-lang="DSA">DSA</button>
+        <button class="lpill" data-lang="Git">Git</button>
+      </div>
+      <div id="questionFeed"></div>
+    </main>
+    <aside class="feed-sidebar">
+      <div class="side-widget">
+        <div class="sw-title">Topics</div>
+        <div id="hotTopics"></div>
+      </div>
+     
+      
+      <div class="side-widget">
+        <div class="sw-title"> Resources</div>
+        <ul class="res-list">
+          <li><a href="https://cppreference.com" target="_blank">cppreference.com</a></li>
+          <li><a href="https://docs.python.org" target="_blank">Python Docs</a></li>
+          <li><a href="https://developer.mozilla.org" target="_blank">MDN Web Docs</a></li>
+          <li><a href="https://visualgo.net" target="_blank">VisuAlgo (DSA)</a></li>
+          <li><a href="https://codeforces.com" target="_blank">Codeforces</a></li>
+          <li><a href="https://leetcode.com" target="_blank">LeetCode</a></li>
+        </ul>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<!-- PAGE: LEADERBOARD -->
+<div id="page-leaderboard" class="page">
+  <div class="page-header">
+    <h2>&#127942; Leaderboard</h2>
+    <p>Top contributors at NIT Silchar </p>
+  </div>
+  <div class="lb-container">
+    <div id="leaderboardList"></div>
+  </div>
+</div>
+
+<!-- PAGE: MY POSTS -->
+<div id="page-myposts" class="page">
+  <div class="page-header">
+    <h2>My Activity</h2>
+    <p id="myPostsSubtitle"></p>
+  </div>
+  <div class="myposts-container">
+    <div class="mp-tabs">
+      <button class="mptab active" onclick="setMpTab(this,'questions')">My Doubts</button>
+      <button class="mptab" onclick="setMpTab(this,'answers')">My Answers</button>
+    </div>
+    <div id="myPostsFeed"></div>
+  </div>
+</div>
+
+<!-- MODAL: REGISTER -->
+<div class="modal-overlay" id="modal-register" onclick="overlayClose(event,'register')">
+  <div class="modal">
+    <button class="modal-x" onclick="closeModal('register')">&#10005;</button>
+    <div class="modal-title">Join CodeNIT</div>
+    <p class="modal-sub">Use your NIT Silchar roll number email</p>
+    <div class="fg">
+      <label>Full Name</label>
+      <input type="text" id="reg-name" placeholder="e.g. Anil Kumar">
+    </div>
+    <div class="fg">
+      <label>Email</label>
+      <input type="text" id="reg-email" placeholder="eg:  anil_ug_25@cse.nits.ac.in">
+    </div>
+    <div class="fg">
+      <label>Branch &amp; Year</label>
+      <select id="reg-branch">
+        <option value="">— Select —</option>
+        <option>CSE '29</option><option>CSE '26</option><option>CSE '27</option><option>CSE '28</option>
+        <option>ECE '29</option><option>ECE '26</option><option>ECE '27</option><option>ECE '28</option>
+        <option>EE '29</option><option>EE '26</option><option>EE '27</option><option>EE '28</option>
+        <option>ME '29</option><option>ME '26</option><option>ME '27</option><option>ME '28</option>
+        <option>Civil '29</option><option>Civil '26</option><option>Civil '27</option><option>Civil '28</option>
+        <option>EIE'29</option><option>EIE '26</option><option>EIE '27</option><option>EIE '28</option>
+      </select>
+    </div>
+    <div class="fg">
+      <label>Password</label>
+      <input type="password" id="reg-pass" placeholder="Min 6 characters">
+    </div>
+    <button class="btn btn-primary w100" onclick="register()">Create Account</button>
+    <p class="modal-switch">Already have an account? <a onclick="closeModal('register');openModal('login')">Log In</a></p>
+  </div>
+</div>
+
+
+<div class="modal-overlay" id="modal-login" onclick="overlayClose(event,'login')">
+  <div class="modal">
+    <button class="modal-x" onclick="closeModal('login')">&#10005;</button>
+    <div class="modal-title">Welcome back</div>
+    <p class="modal-sub">Log in to your codeHUB account</p>
+    <div class="fg">
+      <label>Email</label>
+      <input type="text" id="login-email" placeholder="your@email.com">
+    </div>
+    <div class="fg">
+      <label>Password</label>
+      <input type="password" id="login-pass" placeholder="Your password">
+    </div>
+    <button class="btn btn-primary w100" onclick="login()">Log In</button>
+    <p class="modal-switch">New here? <a onclick="closeModal('login');openModal('register')">Create account</a></p>
+  </div>
+</div>
+
+<!-- MODAL: ASK -->
+<div class="modal-overlay" id="modal-ask" onclick="overlayClose(event,'ask')">
+  <div class="modal modal-wide">
+    <button class="modal-x" onclick="closeModal('ask')">&#10005;</button>
+    <div class="modal-title">Post a Doubt</div>
+    <p class="modal-sub">Be specific — good questions get answered faster</p>
+    <div class="fg">
+      <label>Question Title *</label>
+      <input type="text" id="q-title" placeholder="e.g. Why does my pointer cause segfault in C++?" maxlength="150">
+    </div>
+    <div class="fg-row">
+      <div class="fg">
+        <label>Language / Topic *</label>
+        <select id="q-lang">
+          <option value="">— Select —</option>
+          <option>C</option><option>C++</option><option>Java</option><option>Python</option>
+          <option>JavaScript</option><option>Frontend</option><option>Backend</option>
+          <option>DSA</option><option>Git</option><option>Other</option>
+        </select>
+      </div>
+      <div class="fg">
+        <label>Difficulty</label>
+        <select id="q-diff">
+          <option value="Beginner">Beginner</option>
+          <option value="Intermediate" selected>Intermediate</option>
+          <option value="Advanced">Advanced</option>
+        </select>
+      </div>
+    </div>
+    <div class="fg">
+      <label>Describe your doubt *</label>
+      <textarea id="q-body" placeholder="What did you try? What error did you get? What did you expect?"></textarea>
+    </div>
+    <div class="fg">
+      <label>Code Snippet (optional)</label>
+      <textarea id="q-code" class="code-ta" placeholder="Paste your code here..."></textarea>
+    </div>
+    <div class="fg">
+      <label>Tags</label>
+      <div class="tag-picker" id="tagPicker">
+        <span class="tchip" onclick="toggleTag(this)">pointers</span>
+        <span class="tchip" onclick="toggleTag(this)">arrays</span>
+        <span class="tchip" onclick="toggleTag(this)">recursion</span>
+        <span class="tchip" onclick="toggleTag(this)">linked-list</span>
+        <span class="tchip" onclick="toggleTag(this)">OOP</span>
+        <span class="tchip" onclick="toggleTag(this)">sorting</span>
+        <span class="tchip" onclick="toggleTag(this)">graphs</span>
+        <span class="tchip" onclick="toggleTag(this)">trees</span>
+        <span class="tchip" onclick="toggleTag(this)">async</span>
+        <span class="tchip" onclick="toggleTag(this)">API</span>
+        <span class="tchip" onclick="toggleTag(this)">SQL</span>
+        <span class="tchip" onclick="toggleTag(this)">TLE</span>
+        <span class="tchip" onclick="toggleTag(this)">runtime-error</span>
+        <span class="tchip" onclick="toggleTag(this)">logic-error</span>
+        <span class="tchip" onclick="toggleTag(this)">seg-fault</span>
+      </div>
+    </div>
+    <div style="display:flex;justify-content:flex-end;gap:0.75rem;margin-top:0.5rem">
+      <button class="btn btn-ghost" onclick="closeModal('ask')">Cancel</button>
+      <button class="btn btn-primary" onclick="submitQuestion()">Post Doubt &#8594;</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: QUESTION DETAIL -->
+<div class="modal-overlay" id="modal-detail" onclick="overlayClose(event,'detail')">
+  <div class="modal modal-wide modal-tall" id="detail-content"></div>
+</div>
+
+<script src="script.js"></script>
+<footer class="footer">
+  <p>© 2026 Angshuman Gogoi (NITS-CSE'29). All rights reserved.</p>
+</footer>
+</body>
+</html>
